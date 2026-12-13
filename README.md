@@ -32,7 +32,7 @@ learns tricks as you learn.
   control it with code (`pet.jump()`, `for i in range(3): pet.spin()`). It gets
   sleepy if you skip days.
 - **Game layer:** XP, levels, daily streak, daily goal, 1–3 stars per lesson,
-  coins to spend in the pet shop (15 colours, 18 hats, 13 rooms and 12 toys;
+  coins to spend in the pet shop (15 colours, 17 hats, 13 rooms and 11 toys;
   some unlock at higher levels and a few only for Legends), 2-minute quick practice and a free
   Playground.
 - **Phone friendly:** a key bar for awkward symbols (`( ) " : = [ ]` and indent),
