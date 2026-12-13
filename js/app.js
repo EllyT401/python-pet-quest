@@ -1,16 +1,29 @@
 // PyPet Quest: screens and navigation.
-import { WORLDS, COMING_SOON } from './content/index.js';
+import { WORLDS, PROJECTS, COMING_SOON } from './content/index.js';
+import { TRICKS, BASIC_TRICKS } from './content/tricks.js';
 import * as S from './state.js';
 import { SPECIES, STAGES, PetStage, petSVG, stageFor, nextStage } from './pet.js';
 import { playSteps, renderOutput } from './lesson.js';
 import { createEditor } from './editor.js';
 import { runPython, ensurePython, onPythonStatus } from './python.js';
-import { esc, md } from './markup.js';
+import { esc, md, codeBlock } from './markup.js';
 import { sfx, buzz, confetti, toast } from './fx.js';
 
 const app = document.getElementById('app');
 const ALL_LESSONS = WORLDS.flatMap(w => w.lessons.map(l => ({ ...l, world: w })));
 const lessonById = id => ALL_LESSONS.find(l => l.id === id);
+const projectById = id => PROJECTS.find(p => p.id === id);
+const worldById = id => WORLDS.find(w => w.id === id);
+
+// Quiz-style steps go into the smart review deck, keyed by lesson and position.
+const REVIEWABLE = new Set(['mcq', 'predict', 'order']);
+const STEP_BY_KEY = new Map();
+ALL_LESSONS.forEach(l => l.steps.forEach((s, i) => { if (REVIEWABLE.has(s.type)) STEP_BY_KEY.set(`${l.id}:${i}`, { step: s, lesson: l }); }));
+const keysForLesson = l => l.steps.map((s, i) => `${l.id}:${i}`).filter(k => STEP_BY_KEY.has(k));
+
+const worldDone = w => !!S.getState().completed[w.lessons[w.lessons.length - 1].id];
+const unlockedTricks = () => TRICKS.filter(t => worldDone(worldById(t.world) || { lessons: [{ id: '_' }] }));
+const lockedTrickNames = () => TRICKS.filter(t => !unlockedTricks().includes(t)).map(t => t.name);
 
 const ROOM_DECOR = {
   meadow: ['🌼', '🌷', '🦋', '☁️', '🌿'],
@@ -70,7 +83,7 @@ function topBar() {
 }
 
 function navBar(active) {
-  const items = [['home', '🏠', 'Home'], ['map', '🗺️', 'Learn'], ['pet', '🎨', 'Pet'], ['me', '📊', 'Me']];
+  const items = [['home', '🏠', 'Home'], ['map', '🗺️', 'Learn'], ['notes', '📒', 'Notes'], ['pet', '🎨', 'Pet'], ['me', '📊', 'Me']];
   return `<nav class="navbar">${items.map(([id, ic, label]) =>
     `<a href="#/${id}" class="nav-item ${active === id ? 'active' : ''}"><span class="nav-ic">${ic}</span><span>${label}</span></a>`).join('')}</nav>`;
 }
@@ -147,6 +160,8 @@ function screenHome() {
   const goalPct = Math.min(100, (today / s.dailyGoal) * 100);
   const nStage = nxt ? `Grows into a <b>${nxt.name}</b> at ${nxt.xp} XP` : 'Fully grown. What a legend!';
   const stagePct = nxt ? Math.min(100, ((s.xp - stage.xp) / (nxt.xp - stage.xp)) * 100) : 100;
+  const dueCount = S.dueReviewKeys().filter(k => STEP_BY_KEY.has(k)).length;
+  const openProject = PROJECTS.find(p => worldDone(worldById(p.world)) && !s.projects[p.id]);
 
   mount(`${topBar()}
     <main class="home">
@@ -171,8 +186,9 @@ function screenHome() {
           <span class="cc-go">${s.hatched ? 'Continue' : 'Start'} ▶</span>
         </button>` : `<div class="continue-card done"><span class="cc-emoji">🏆</span><span class="cc-text"><b>All lessons complete!</b><small>New worlds coming soon. Keep your streak with practice.</small></span></div>`}
 
+      ${openProject ? `<button class="project-card" data-id="${openProject.id}"><span class="cc-emoji">${openProject.emoji}</span><span class="cc-text"><small>🛠️ Project ready</small><b>${esc(openProject.title)}</b></span><span class="cc-go">Build ▶</span></button>` : ''}
       <div class="quick-row">
-        <button class="quick practice" ${Object.keys(s.completed).length ? '' : 'disabled'}>⚡<b>Quick practice</b><small>${Object.keys(s.completed).length ? '2 minutes' : 'Unlocks after a lesson'}</small></button>
+        <button class="quick practice" ${Object.keys(s.completed).length ? '' : 'disabled'}>${dueCount ? `<span class="badge">${dueCount}</span>` : ''}🧠<b>Smart review</b><small>${!Object.keys(s.completed).length ? 'Unlocks after a lesson' : dueCount ? `${dueCount} question${dueCount === 1 ? '' : 's'} due` : 'All caught up! Practise anyway'}</small></button>
         <button class="quick playground">🎮<b>Playground</b><small>Free coding with ${esc(s.pet.name)}</small></button>
       </div>
       ${deferredInstall ? '<button class="install-banner">📲 Install PyPet Quest on your home screen</button>' : ''}
@@ -189,6 +205,8 @@ function screenHome() {
   const cc = app.querySelector('button.continue-card');
   if (cc) cc.onclick = () => go('#/lesson/' + lesson.id);
   app.querySelector('.practice').onclick = () => go('#/practice');
+  const pc = app.querySelector('.project-card');
+  if (pc) pc.onclick = () => go('#/project/' + pc.dataset.id);
   app.querySelector('.playground').onclick = () => go('#/play');
   const ib = app.querySelector('.install-banner');
   if (ib) ib.onclick = installApp;
@@ -212,14 +230,24 @@ function screenMap() {
         ${c ? `<span class="node-stars">${starsHTML(c.stars)}</span>` : ''}
       </button>`;
     }).join('');
+    const proj = PROJECTS.find(p => p.world === w.id);
+    const pOpen = worldDone(w);
+    const pDone = proj && s.projects[proj.id];
+    const projNode = proj ? `<button class="node project ${pOpen ? '' : 'locked'} ${pDone ? 'done' : ''} ${pOpen && !pDone ? 'next-proj' : ''}" data-project="${proj.id}" ${pOpen ? '' : 'disabled'}>
+        <span class="node-circle">${pOpen ? proj.emoji : '🔒'}</span>
+        <span class="node-label">🛠️ Project: ${esc(proj.title)}</span>
+        ${pDone ? `<span class="node-stars">${starsHTML(pDone.stars)}</span>` : `<span class="node-sub">${pOpen ? esc(proj.blurb) : 'Finish this world to unlock'}</span>`}
+      </button>` : '';
+    const trick = TRICKS.find(t => t.world === w.id);
     return `<section class="world" style="--world:${w.color}">
       <div class="world-head"><span class="world-emoji">${w.emoji}</span><div><h2>${esc(w.title)}</h2><p>${esc(w.blurb)}</p></div><span class="world-count">${done}/${w.lessons.length}</span></div>
-      <div class="path">${nodes}</div>
+      <div class="path">${nodes}${projNode}</div>
+      ${trick ? `<div class="world-reward ${pOpen ? 'got' : ''}">${pOpen ? '✅' : '🎁'} Pet trick: <code>${trick.call}</code></div>` : ''}
     </section>`;
   }).join('');
   const soon = COMING_SOON.map(w => `<section class="world soon"><div class="world-head"><span class="world-emoji">${w.emoji}</span><div><h2>${esc(w.title)}</h2><p>${esc(w.blurb)}</p></div><span class="world-count">Soon</span></div></section>`).join('');
   mount(`${topBar()}<main class="map"><h1 class="page-title">Your quest</h1>${worlds}${soon}</main>${navBar('map')}`, 'screen-map');
-  app.querySelectorAll('.node:not(.locked)').forEach(b => b.onclick = () => go('#/lesson/' + b.dataset.id));
+  app.querySelectorAll('.node:not(.locked)').forEach(b => b.onclick = () => go(b.dataset.project ? '#/project/' + b.dataset.project : '#/lesson/' + b.dataset.id));
   const n = app.querySelector('.node.next');
   if (n) n.scrollIntoView({ block: 'center' });
 }
@@ -247,7 +275,11 @@ function finishLesson(lesson, results, steps) {
   const before = st().completed[lesson.id];
   let xp = scored.reduce((n, x) => n + (x.r.firstTry ? 10 : 5), 0) + (before ? 10 : 20);
   const coins = before ? (stars === 3 ? 3 : 1) : 10 + (stars === 3 ? 5 : 0);
+  steps.forEach((st2, i) => { const k = `${lesson.id}:${i}`; if (STEP_BY_KEY.has(k)) S.recordReview(k, results[i].firstTry); });
+  const tricksBefore = unlockedTricks().length;
   const { hatchedNow } = S.completeLesson(lesson.id, stars);
+  const newTrick = unlockedTricks().length > tricksBefore ? TRICKS.find(t => t.world === lesson.world.id) : null;
+  const newProject = newTrick ? PROJECTS.find(p => p.world === lesson.world.id) : null;
   const info = S.addXP(xp);
   S.addCoins(coins);
   const accuracy = scored.length ? Math.round(((scored.length - mistakes) / scored.length) * 100) : 100;
@@ -259,6 +291,8 @@ function finishLesson(lesson, results, steps) {
   if (info.levelUp) events.push(`<div class="event">⬆️ <b>Level ${info.level}!</b></div>`);
   if (info.streakUp) events.push(`<div class="event">🔥 <b>${S.currentStreak()} day streak!</b>${S.currentStreak() > 1 ? ' Keep it going tomorrow.' : ' Come back tomorrow to build it.'}</div>`);
   if (info.goalJustMet) events.push('<div class="event">🎯 <b>Daily goal reached!</b></div>');
+  if (newTrick) events.push(`<div class="event">🪄 <b>New trick: <code>${newTrick.call}</code></b> Find it in the trick book on the Pet tab.</div>`);
+  if (newProject) events.push(`<div class="event">🛠️ <b>Project unlocked: ${esc(newProject.title)}</b> ${esc(newProject.blurb)}</div>`);
 
   mount(`<main class="complete" style="--world:${lesson.world.color}">
     <h1>${hatchedNow ? 'It\'s hatching!' : 'Lesson complete!'}</h1>
@@ -271,8 +305,9 @@ function finishLesson(lesson, results, steps) {
     </div>
     <div class="events">${events.join('')}</div>
     <div class="complete-actions">
-      ${next ? `<button class="btn big next-lesson">Next: ${esc(next.title)} ▶</button>` : ''}
-      <button class="btn big ${next ? 'ghost' : ''} home">Back home</button>
+      ${newProject ? `<button class="btn big build-project">🛠️ Build ${esc(newProject.title)}</button>` : ''}
+      ${next ? `<button class="btn big ${newProject ? 'ghost' : ''} next-lesson">Next: ${esc(next.title)} ▶</button>` : ''}
+      <button class="btn big ghost home">Back home</button>
     </div>
   </main>`, 'screen-complete');
 
@@ -292,8 +327,12 @@ function finishLesson(lesson, results, steps) {
     const ps = new PetStage(stageEl, look);
     sfx(info.levelUp || info.evolved ? 'levelup' : 'win');
     confetti(info.evolved || info.levelUp ? 140 : 70);
-    setTimeout(() => ps.play([{ a: 'jump' }, { a: 'dance' }, { a: 'say', text: stars === 3 ? 'Perfect!' : 'Yay, we did it!' }]), 400);
+    const show = newTrick ? [{ a: newTrick.name, text: 'La la la!', item: 'ball', colour: 'pink', thing: 'castle' }, { a: 'say', text: `I learned ${newTrick.name}!` }]
+      : [{ a: 'jump' }, { a: 'dance' }, { a: 'say', text: stars === 3 ? 'Perfect!' : 'Yay, we did it!' }];
+    setTimeout(() => ps.play(show), 400);
   }
+  const bp = app.querySelector('.build-project');
+  if (bp) bp.onclick = () => go('#/project/' + newProject.id);
   const nb = app.querySelector('.next-lesson');
   if (nb) nb.onclick = () => go('#/lesson/' + next.id);
   app.querySelector('.home').onclick = () => go('#/home');
@@ -302,27 +341,36 @@ function finishLesson(lesson, results, steps) {
 // ---------- quick practice ----------
 function screenPractice() {
   const s = st();
-  const pool = ALL_LESSONS.filter(l => s.completed[l.id]).flatMap(l => l.steps.filter(x => ['mcq', 'predict', 'order'].includes(x.type)).map(x => ({ ...x, _w: l.world })));
-  if (!pool.length) return go('#/home');
-  const picks = [];
-  const copy = pool.slice();
-  while (picks.length < 6 && copy.length) picks.push(copy.splice(Math.floor(Math.random() * copy.length), 1)[0]);
+  const doneKeys = ALL_LESSONS.filter(l => s.completed[l.id]).flatMap(keysForLesson);
+  if (!doneKeys.length) return go('#/home');
+  // Due questions first, then the ones you find hardest, then a random mix.
+  const chosen = [];
+  const add = k => { if (chosen.length < 6 && STEP_BY_KEY.has(k) && !chosen.includes(k)) chosen.push(k); };
+  const due = S.dueReviewKeys();
+  due.forEach(add);
+  S.weakReviewKeys().forEach(add);
+  const rest = doneKeys.slice();
+  while (chosen.length < 6 && rest.length) add(rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
+  const picks = chosen.map(k => STEP_BY_KEY.get(k).step);
+  const dueCount = due.filter(k => chosen.includes(k)).length;
   mount('<div class="lesson-root"></div>', 'screen-lesson');
   const player = playSteps(app.querySelector('.lesson-root'), picks, {
     color: '#ec4899', getLook: look, petName: petName(), requeue: false,
     onExit: () => go('#/home'),
     onDone: ({ results }) => {
+      chosen.forEach((k, i) => S.recordReview(k, results[i].firstTry));
       const right = results.filter(r => r.firstTry).length;
       const xp = right * 5 + 5;
       const coins = right === picks.length ? 5 : 2;
       const info = S.addXP(xp);
       S.addCoins(coins);
       mount(`<main class="complete" style="--world:#ec4899">
-        <h1>Practice done!</h1>
+        <h1>Review done!</h1>
+        <p class="muted">${dueCount ? `${dueCount} due question${dueCount === 1 ? '' : 's'} reviewed. ` : ''}Right answers come back later; tricky ones come back tomorrow.</p>
         <div class="complete-stage"></div>
         <div class="tiles"><div class="tile"><b>${right}/${picks.length}</b><small>correct</small></div><div class="tile"><b>+${xp}</b><small>XP</small></div><div class="tile"><b>+${coins}</b><small>🪙 coins</small></div></div>
         <div class="events">${info.streakUp ? `<div class="event">🔥 <b>${S.currentStreak()} day streak!</b></div>` : ''}${info.goalJustMet ? '<div class="event">🎯 <b>Daily goal reached!</b></div>' : ''}${info.levelUp ? `<div class="event">⬆️ <b>Level ${info.level}!</b></div>` : ''}</div>
-        <div class="complete-actions"><button class="btn big again">Practise again</button><button class="btn big ghost home">Back home</button></div>
+        <div class="complete-actions"><button class="btn big again">Review more</button><button class="btn big ghost home">Back home</button></div>
       </main>`, 'screen-complete');
       const ps = new PetStage(app.querySelector('.complete-stage'), look);
       sfx('win');
@@ -347,7 +395,7 @@ function screenPlay() {
   const s = st();
   mount(`<header class="subbar"><a href="#/home" class="icon-btn" aria-label="Back">←</a><h1>Playground</h1><span></span></header>
     <main class="playground">
-      <p class="muted">Write any Python you like. Your pet knows: <code>say</code> <code>jump</code> <code>spin</code> <code>dance</code> <code>wave</code> <code>eat</code> <code>play</code> <code>sleep</code></p>
+      <p class="muted">Write any Python you like. Your pet knows: ${[...BASIC_TRICKS, ...unlockedTricks()].map(t => `<code>${t.name}</code>`).join(' ')}</p>
       <div class="mini-stage big-stage"></div>
       <div class="snips">${SNIPPETS.map((x, k) => `<button class="chip" data-k="${k}">${x[0]}</button>`).join('')}</div>
       <div class="pg-editor"></div>
@@ -368,7 +416,7 @@ function screenPlay() {
     btn.dataset.busy = '1';
     btn.disabled = true;
     btn.textContent = 'Running…';
-    const res = await runPython(editor.value, { pet_name: s.pet.name }).catch(err => ({ ok: false, output: '', actions: [], error: { type: 'Error', message: String(err.message || err), hint: '' } }));
+    const res = await runPython(editor.value, { pet_name: s.pet.name, locked: lockedTrickNames() }).catch(err => ({ ok: false, output: '', actions: [], error: { type: 'Error', message: String(err.message || err), hint: '' } }));
     delete btn.dataset.busy;
     btn.disabled = false;
     btn.textContent = '▶ Run code';
@@ -388,7 +436,8 @@ function screenPet(tab = 'color') {
     <section class="pet-card">${roomHTML(tab === 'room' && s.preview ? s.preview : s.pet.room, '<div class="home-stage"></div>')}
       <div class="pet-info"><div class="pet-name">${esc(s.pet.name)} <button class="link rename">✏️ rename</button></div></div></section>
     ${s.hatched ? '' : '<p class="note">🥚 Your pet is still an egg. Finish a lesson to hatch it, then dress it up!</p>'}
-    <div class="tabs">${[['color', '🎨 Colours'], ['hat', '🎩 Hats'], ['room', '🏡 Rooms']].map(([id, l]) => `<button class="tab ${tab === id ? 'active' : ''}" data-tab="${id}">${l}</button>`).join('')}</div>
+    <div class="tabs">${[['color', '🎨 Colours'], ['hat', '🎩 Hats'], ['room', '🏡 Rooms'], ['tricks', '🪄 Tricks']].map(([id, l]) => `<button class="tab ${tab === id ? 'active' : ''}" data-tab="${id}">${l}</button>`).join('')}</div>
+    ${tab === 'tricks' ? trickBookHTML() : ''}
     <div class="shop-grid">${items.map(i => {
       const own = S.owns(i.id);
       const eq = equipped(i);
@@ -400,6 +449,11 @@ function screenPet(tab = 'color') {
   </main>${navBar('pet')}`, 'screen-pet');
   const ps = new PetStage(app.querySelector('.home-stage'), look);
   app.querySelectorAll('.tab').forEach(b => b.onclick = () => { sfx('tap'); screenPet(b.dataset.tab); });
+  app.querySelectorAll('.trick:not(.locked)').forEach(b => b.onclick = () => {
+    if (!s.hatched) return toast('🥚 Hatch your egg first by finishing a lesson!');
+    sfx('tap');
+    ps.play([{ a: b.dataset.name, text: b.dataset.name === 'sing' ? 'La la la!' : 'Hi!', food: 'apple', toy: 'ball', item: 'stick', colour: 'blue', thing: 'castle' }]);
+  });
   app.querySelector('.rename').onclick = () => {
     const n = prompt('New name for your pet:', s.pet.name);
     if (n && n.trim()) { S.updatePet({ name: n.trim().slice(0, 16) }); screenPet(tab); }
@@ -421,6 +475,103 @@ function screenPet(tab = 'color') {
   current = () => ps.stop();
 }
 
+function trickBookHTML() {
+  const got = unlockedTricks();
+  const row = (t, locked, where) => `<button class="trick ${locked ? 'locked' : ''}" data-name="${t.name}" ${locked ? 'disabled' : ''}>
+      <span class="trick-ic">${locked ? '🔒' : t.emoji}</span>
+      <span class="trick-text"><code>${esc(t.call)}</code><small>${locked ? `Finish ${esc(where)} to unlock` : esc(t.text)}</small></span>
+      ${locked ? '' : '<span class="trick-play">▶</span>'}</button>`;
+  return `<p class="muted small">Tap a trick to watch it. Use them in the Playground and in lessons.</p>
+    <h3 class="trick-h">Starter commands</h3><div class="tricks">${BASIC_TRICKS.map(t => row(t, false)).join('')}</div>
+    <h3 class="trick-h">Unlocked tricks · ${got.length}/${TRICKS.length}</h3><div class="tricks">${TRICKS.map(t => row(t, !got.includes(t), (worldById(t.world) || { title: 'a future world' }).title)).join('')}</div>`;
+}
+
+// ---------- notes (cheat sheet) ----------
+function screenNotes() {
+  const s = st();
+  const worlds = WORLDS.map(w => {
+    const cards = w.lessons.map(l => {
+      if (!l.cheat) return '';
+      if (!s.completed[l.id]) return `<div class="note-card locked" data-hay=""><b>🔒 ${esc(l.title)}</b><small>Finish this lesson to add it to your notes</small></div>`;
+      const hay = esc(`${l.title} ${l.cheat.text} ${l.cheat.code}`.toLowerCase());
+      return `<div class="note-card" data-hay="${hay}"><div class="note-head"><span>${l.emoji}</span><b>${esc(l.title)}</b></div>
+        <div class="prose small">${md(l.cheat.text)}</div>${codeBlock(l.cheat.code)}
+        <button class="link try" data-id="${l.id}">▶ Try it in the Playground</button></div>`;
+    }).join('');
+    return `<section class="note-world" style="--world:${w.color}"><h2>${w.emoji} ${esc(w.title)}</h2>${cards}</section>`;
+  }).join('');
+  const any = Object.keys(s.completed).length;
+  mount(`${topBar()}<main class="notes">
+    <h1 class="page-title">Notes</h1>
+    <p class="muted">Your Python cheat sheet. Every lesson you finish adds a card.</p>
+    ${any ? '<input class="search" type="search" placeholder="🔍 Search, e.g. loop, f-string, csv" aria-label="Search notes">' : ''}
+    <p class="muted center no-match" hidden>Nothing matches that yet.</p>
+    <div class="note-list">${any ? worlds : '<p class="muted center">Finish your first lesson to start your notes!</p>'}</div>
+  </main>${navBar('notes')}`, 'screen-notes');
+  const inp = app.querySelector('.search');
+  if (inp) inp.oninput = () => {
+    const q = inp.value.trim().toLowerCase();
+    let shown = 0;
+    app.querySelectorAll('.note-world').forEach(sec => {
+      let n = 0;
+      sec.querySelectorAll('.note-card').forEach(card => {
+        const ok = !q || (card.dataset.hay && card.dataset.hay.includes(q));
+        card.hidden = !ok;
+        if (ok) n++;
+      });
+      sec.hidden = n === 0;
+      shown += n;
+    });
+    app.querySelector('.no-match').hidden = shown > 0;
+  };
+  app.querySelectorAll('.try').forEach(b => b.onclick = () => {
+    localStorage.setItem('pypet-playground', lessonById(b.dataset.id).cheat.code);
+    go('#/play');
+  });
+}
+
+// ---------- projects ----------
+function screenProject(id) {
+  const p = projectById(id);
+  if (!p || !worldDone(worldById(p.world))) return go('#/map');
+  mount('<div class="lesson-root"></div>', 'screen-lesson');
+  const w = worldById(p.world);
+  const player = playSteps(app.querySelector('.lesson-root'), p.steps, {
+    color: w.color, getLook: look, petName: petName(),
+    onExit: () => go('#/map'),
+    onDone: ({ results, steps }) => {
+      const scored = steps.map((x, i) => ({ x, r: results[i] })).filter(o => o.x.type !== 'learn');
+      const mistakes = scored.filter(o => !o.r.firstTry).length;
+      const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+      const before = st().projects[p.id];
+      const xp = scored.reduce((n, o) => n + (o.r.firstTry ? 10 : 5), 0) + (before ? 20 : 40);
+      const coins = before ? 5 : 25 + (stars === 3 ? 10 : 0);
+      S.completeProject(p.id, stars);
+      const info = S.addXP(xp);
+      S.addCoins(coins);
+      const last = [...steps].reverse().find(x => x.solution);
+      mount(`<main class="complete" style="--world:${w.color}">
+        <h1>You built it! 🛠️</h1>
+        <div class="stars-big">${starsHTML(stars)}</div>
+        <p class="lead">${p.emoji} <b>${esc(p.title)}</b></p>
+        <div class="complete-stage"></div>
+        <div class="tiles"><div class="tile"><b>+${xp}</b><small>XP</small></div><div class="tile"><b>+${coins}</b><small>🪙 coins</small></div><div class="tile"><b>${scored.length ? Math.round(((scored.length - mistakes) / scored.length) * 100) : 100}%</b><small>first try</small></div></div>
+        <div class="events">${info.levelUp ? `<div class="event">⬆️ <b>Level ${info.level}!</b></div>` : ''}${info.evolved ? `<div class="event">✨ <b>${esc(petName())} grew into a ${STAGES.find(x => x.id === info.stage).name}!</b></div>` : ''}${info.streakUp ? `<div class="event">🔥 <b>${S.currentStreak()} day streak!</b></div>` : ''}</div>
+        ${last ? `<details class="final-code"><summary>📜 See the finished program</summary>${codeBlock(last.solution)}</details>` : ''}
+        <div class="complete-actions">${last ? '<button class="btn big ghost tinker">✏️ Tinker with it in the Playground</button>' : ''}<button class="btn big home">Back to the map</button></div>
+      </main>`, 'screen-complete');
+      const ps = new PetStage(app.querySelector('.complete-stage'), look);
+      sfx('levelup');
+      confetti(140);
+      setTimeout(() => ps.play([{ a: 'jump' }, { a: 'spin' }, { a: 'say', text: 'We made a real program!' }]), 400);
+      const tk = app.querySelector('.tinker');
+      if (tk) tk.onclick = () => { localStorage.setItem('pypet-playground', last.solution); go('#/play'); };
+      app.querySelector('.home').onclick = () => go('#/map');
+    },
+  });
+  current = () => player.destroy();
+}
+
 // ---------- me / settings ----------
 function screenMe() {
   const s = st();
@@ -438,6 +589,9 @@ function screenMe() {
       <div class="tile"><b>${perfect}</b><small>Perfect ★★★</small></div>
       <div class="tile"><b>🔥 ${S.currentStreak()}</b><small>Streak</small></div>
       <div class="tile"><b>${s.streak.best}</b><small>Best streak</small></div>
+      <div class="tile"><b>${Object.keys(s.projects || {}).length}/${PROJECTS.length}</b><small>Projects</small></div>
+      <div class="tile"><b>${unlockedTricks().length}/${TRICKS.length}</b><small>Tricks</small></div>
+      <div class="tile"><b>${Object.keys(s.review || {}).length}</b><small>In review deck</small></div>
     </div>
     ${calendarHTML()}
     <section class="card">
@@ -513,6 +667,8 @@ function route() {
   switch (name) {
     case 'map': return screenMap();
     case 'lesson': return screenLesson(arg);
+    case 'project': return screenProject(arg);
+    case 'notes': return screenNotes();
     case 'practice': return screenPractice();
     case 'play': return screenPlay();
     case 'pet': return screenPet();
@@ -520,6 +676,9 @@ function route() {
     default: return screenHome();
   }
 }
+
+// Lessons finished before smart review existed go into the deck too.
+S.seedReview(ALL_LESSONS.filter(l => S.getState().completed[l.id]).flatMap(keysForLesson));
 
 window.addEventListener('hashchange', route);
 route();

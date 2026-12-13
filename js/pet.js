@@ -174,6 +174,25 @@ export function petSVG({ species = 'blob', color = 'classic', hat = null, stage 
 const FOOD_EMOJI = { apple: '🍎', carrot: '🥕', banana: '🍌', pizza: '🍕', cake: '🍰', cookie: '🍪', fish: '🐟', berries: '🫐', berry: '🫐', cheese: '🧀', bread: '🍞', icecream: '🍦', 'ice cream': '🍦', sushi: '🍣', taco: '🌮', burger: '🍔', watermelon: '🍉', strawberry: '🍓', grapes: '🍇', egg: '🥚', seeds: '🌻', worm: '🪱', mango: '🥭', pear: '🍐', orange: '🍊', lemon: '🍋', cherry: '🍒', donut: '🍩', toast: '🍞', salad: '🥗', soup: '🍲', popcorn: '🍿', chocolate: '🍫', candy: '🍬', pie: '🥧', noodles: '🍜', rice: '🍚', corn: '🌽', broccoli: '🥦', peas: '🫛' };
 const TOY_EMOJI = { ball: '⚽', frisbee: '🥏', kite: '🪁', yoyo: '🪀', blocks: '🧱', teddy: '🧸', drum: '🥁', guitar: '🎸', balloon: '🎈', duck: '🦆', puzzle: '🧩', robot: '🤖', bubbles: '🫧', game: '🎮', tennis: '🎾', basketball: '🏀', football: '🏈' };
 
+const ITEM_EMOJI = { ...TOY_EMOJI, stick: '🦴', bone: '🦴', newspaper: '📰', paper: '📰', slipper: '🥿', shoe: '👟', sock: '🧦', key: '🔑', keys: '🔑', hat: '🧢', book: '📕', letter: '✉️', mail: '✉️', email: '📧', coffee: '☕', phone: '📱', pen: '🖊️', apple: '🍎', star: '⭐', gem: '💎', coin: '🪙', flower: '🌸', leaf: '🍃', shell: '🐚', report: '📄', file: '📄' };
+const BUILD_EMOJI = { tower: '🗼', bridge: '🌉', castle: '🏰', house: '🏠', home: '🏠', rocket: '🚀', boat: '⛵', car: '🚗', robot: '🤖', snowman: '⛄', tent: '⛺', wall: '🧱', fort: '🏯', igloo: '🛖', school: '🏫', office: '🏢', shop: '🏪', stadium: '🏟️', temple: '🛕' };
+const PAINT = { red: '#ef4444', orange: '#f97316', yellow: '#facc15', green: '#22c55e', blue: '#3b82f6', purple: '#a855f7', pink: '#ec4899', black: '#1f2937', white: '#f8fafc', brown: '#92400e', grey: '#9ca3af', gray: '#9ca3af', gold: '#eab308', teal: '#14b8a6', navy: '#1e3a8a', silver: '#cbd5e1' };
+
+export function itemEmoji(name) {
+  const k = String(name || '').toLowerCase().trim();
+  return ITEM_EMOJI[k] || ITEM_EMOJI[k.replace(/s$/, '')] || FOOD_EMOJI[k] || '🎁';
+}
+export function buildEmoji(name) {
+  const k = String(name || '').toLowerCase().trim();
+  return BUILD_EMOJI[k] || BUILD_EMOJI[k.replace(/s$/, '')] || '🧱';
+}
+export function paintColour(name) {
+  const k = String(name || '').toLowerCase().trim();
+  if (PAINT[k]) return PAINT[k];
+  if (/^#[0-9a-f]{3,8}$/i.test(k)) return k;
+  return 'linear-gradient(135deg,#f87171,#fbbf24,#4ade80,#60a5fa,#c084fc)';
+}
+
 export function foodEmoji(name) {
   const k = String(name || '').toLowerCase().trim();
   return FOOD_EMOJI[k] || FOOD_EMOJI[k.replace(/s$/, '')] || '🍽️';
@@ -260,6 +279,40 @@ export class PetStage {
     } else if (a === 'jump' || a === 'spin' || a === 'dance' || a === 'wave') {
       this.render('happy');
       await anim(a, a === 'dance' ? 1000 : 700);
+    } else if (a === 'wiggle' || a === 'roll' || a === 'backflip') {
+      this.render('happy');
+      await anim(a, a === 'roll' ? 1000 : 900);
+    } else if (a === 'sing') {
+      this.render('happy');
+      this.bubble.textContent = '🎵 ' + act.text + ' 🎶';
+      this.bubble.hidden = false;
+      this.fxItem('🎵', 'fx-note');
+      setTimeout(() => this.fxItem('🎶', 'fx-note fx-note2'), 350);
+      await anim('sway', 1300);
+    } else if (a === 'fetch') {
+      this.fxItem(itemEmoji(act.item), 'fx-fetch');
+      this.render('happy');
+      await anim('fetchrun', 1200);
+    } else if (a === 'fly') {
+      this.render('happy');
+      await anim('fly', 1300);
+    } else if (a === 'paint') {
+      const sp = document.createElement('span');
+      sp.className = 'fx fx-paint';
+      sp.style.background = paintColour(act.colour);
+      this.fx.appendChild(sp);
+      setTimeout(() => sp.remove(), 1400);
+      this.fxItem('🖌️', 'fx-brush');
+      this.render('happy');
+      await anim('wave', 900);
+    } else if (a === 'build') {
+      this.fxItem(buildEmoji(act.thing), 'fx-build');
+      this.render('happy');
+      await anim('chomp', 1000);
+    } else if (a === 'magic') {
+      ['✨', '⭐', '✨', '💫'].forEach((e, k) => setTimeout(() => this.fxItem(e, `fx-spark fx-spark${k}`), k * 150));
+      this.render('happy');
+      await anim('spin', 1100);
     }
     this.wrap.className = 'pet-wrap';
   }

@@ -6,9 +6,21 @@ learns tricks as you learn.
 
 ## What's inside
 
-- **5 worlds, 40 lessons, 250 steps:** Hello Island (print, strings, errors),
-  Variable Valley, String Springs, Decision Desert (if/else) and Loop Lagoon
-  (lists and loops).
+- **9 worlds, 72 lessons, 467 steps:** Hello Island (print, strings, errors),
+  Variable Valley, String Springs, Decision Desert (if/else), Loop Lagoon
+  (lists and loops), Function Forest, Dictionary Docks, File Factory (files and
+  CSVs) and Data Dunes (stats, sorting, grouping, text charts).
+- **9 real-world projects,** one unlocked by each world: Pet Show Poster, Pay
+  Calculator, Email Signature Generator, Shipping Quote Bot, Weekly Sales Report,
+  Invoice Helper, Stock Tracker, Weekly Report Generator and Budget Analyser.
+  Each builds one program a few lines at a time.
+- **Notes tab:** a searchable cheat sheet. Every finished lesson adds a card,
+  with a "Try it in the Playground" button.
+- **Smart review:** spaced repetition. Questions you get wrong come back
+  tomorrow, and ones you get right come back after longer and longer gaps.
+- **Pet tricks:** finishing each world teaches a new trick (`wiggle`, `roll`,
+  `sing`, `backflip`, `fetch`, `fly`, `paint`, `build`, `magic`). Collect them
+  in the trick book on the Pet tab.
 - **Mixed step types:** explanation cards with code you can edit and run,
   multiple choice, "what will this print?", tap-to-order puzzles, bug hunts and
   write-your-own-code challenges.
@@ -47,10 +59,11 @@ There's no build step. It's plain HTML, CSS and JavaScript modules.
 ```bash
 python3 -m http.server 8000      # then open http://localhost:8000
 node tools/validate.mjs          # checks every lesson by running it through real Python
-node tools/e2e.mjs               # plays all 40 lessons in a headless phone browser (needs Playwright)
+node tools/e2e.mjs               # plays every lesson and project in a headless phone browser (needs Playwright)
 ```
 
-- Lessons live in `js/content/world*.js`. See **[CONTENT_GUIDE.md](CONTENT_GUIDE.md)**
+- Lessons live in `js/content/world*.js`, projects in `js/content/project*.js` and
+  pet tricks in `js/content/tricks.js`. See **[CONTENT_GUIDE.md](CONTENT_GUIDE.md)**
   for the format and how to add more.
 - `py/harness.py` runs learner code, records pet actions, explains errors in
   plain English and checks answers. The app and the validator both use it.

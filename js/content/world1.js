@@ -11,6 +11,13 @@ export default {
       id: 'w1l1',
       title: 'Your first line of code',
       emoji: '👋',
+      cheat: {
+        text: '`print()` shows a message on the screen. Put text inside the brackets, wrapped in quotes.',
+        code: c`
+          print("Hello, world!")
+          print("I am learning Python")
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -55,6 +62,14 @@ export default {
       id: 'w1l2',
       title: 'Text is a string',
       emoji: '🧵',
+      cheat: {
+        text: 'Text in quotes is a string. Use double or single quotes; wrap text that has an apostrophe in double quotes.',
+        code: c`
+          print("double quotes")
+          print('single quotes')
+          print("It's my pet's birthday!")  # apostrophe inside double quotes
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -103,6 +118,14 @@ export default {
       id: 'w1l3',
       title: 'Many lines',
       emoji: '📜',
+      cheat: {
+        text: 'Each `print()` starts a new line, running top to bottom. Commas inside one `print()` join items with a space.',
+        code: c`
+          print("Buy milk")
+          print("Call Sam")
+          print("Lunch", "at", "12:30")  # one line: Lunch at 12:30
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -163,6 +186,15 @@ export default {
       id: 'w1l4',
       title: 'Numbers and maths',
       emoji: '🔢',
+      cheat: {
+        text: 'Numbers need no quotes. Use `+` `-` `*` `/` for maths; in quotes, `"2 + 3"` is just text.',
+        code: c`
+          print(2 + 3)    # 5
+          print(8 * 5)    # 40
+          print(9 / 3)    # 3.0
+          print("2 + 3")  # text, printed as is
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -220,6 +252,13 @@ export default {
       id: 'w1l5',
       title: 'Notes for humans',
       emoji: '📝',
+      cheat: {
+        text: 'Anything after `#` is a comment: a note for people that Python skips.',
+        code: c`
+          # This whole line is a note
+          print("Report done")  # notes can go at the end too
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -280,6 +319,13 @@ export default {
       id: 'w1l6',
       title: 'Friendly errors',
       emoji: '🐞',
+      cheat: {
+        text: 'Errors are normal. `NameError` usually means missing quotes; `SyntaxError` means a missing bracket or quote.',
+        code: c`
+          print("hello")  # not print(hello): that's a NameError
+          print("Hi")     # not print("Hi": that's a SyntaxError
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -339,6 +385,15 @@ export default {
       id: 'w1l7',
       title: 'Meet your pet',
       emoji: '🐾',
+      cheat: {
+        text: 'Give your pet commands with a dot and brackets. Some commands take extra info, like a message or a food.',
+        code: c`
+          pet.jump()
+          pet.spin()
+          pet.say("Hello!")
+          pet.eat("carrot")
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -400,6 +455,15 @@ export default {
       id: 'w1l8',
       title: 'Island challenge',
       emoji: '🏆',
+      cheat: {
+        text: 'Recap: `print()` text and maths, commas to mix them, `#` comments and pet commands.',
+        code: c`
+          # Hello Island recap
+          print("Tasks done:", 7 + 5)
+          pet.dance()
+          pet.say("I did it!")
+        `,
+      },
       steps: [
         {
           type: 'learn',

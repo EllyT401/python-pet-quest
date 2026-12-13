@@ -46,6 +46,8 @@ const fresh = () => ({
   today: { date: null, xp: 0 },
   dailyGoal: 40,
   owned: ['color:classic', 'hat:none', 'room:meadow'],
+  review: {}, // stepKey -> { box, due, seen, wrong }
+  projects: {}, // projectId -> { stars, times, last }
   sound: true,
   createdAt: Date.now(),
 });
@@ -78,6 +80,11 @@ export function resetAll() {
 export function dayKey(d = new Date()) {
   const z = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+}
+export function addDays(key, n) {
+  const d = new Date(key + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return dayKey(d);
 }
 function daysBetween(a, b) {
   const pa = new Date(a + 'T00:00:00');
@@ -161,6 +168,53 @@ export function addXP(amount) {
     stage: after.stage,
     goalJustMet: !wasGoalMet && state.today.xp >= state.dailyGoal,
   };
+}
+
+// ----- smart review (spaced repetition) -----
+// Each quiz question sits in a "box". Right answers move it up a box and push
+// the next review further away; a wrong answer sends it back to box 0 (tomorrow).
+const INTERVALS = [1, 2, 4, 8, 16, 32];
+
+export function recordReview(key, correct) {
+  const r = state.review[key] || { box: 0, seen: 0, wrong: 0 };
+  r.seen++;
+  if (correct) r.box = Math.min(r.box + 1, INTERVALS.length - 1);
+  else { r.box = 0; r.wrong++; }
+  r.due = addDays(dayKey(), INTERVALS[r.box]);
+  state.review[key] = r;
+}
+
+// Adds questions that aren't in the deck yet, spread over the next few days.
+export function seedReview(keys) {
+  let n = 0;
+  for (const k of keys) {
+    if (state.review[k]) continue;
+    state.review[k] = { box: 1, seen: 0, wrong: 0, due: addDays(dayKey(), 1 + (n++ % 4)) };
+  }
+  if (n) save();
+}
+
+export function dueReviewKeys() {
+  const today = dayKey();
+  return Object.entries(state.review)
+    .filter(([, r]) => r.due <= today)
+    .sort((a, b) => (a[1].due < b[1].due ? -1 : a[1].due > b[1].due ? 1 : a[1].box - b[1].box))
+    .map(([k]) => k);
+}
+
+// Questions you find hardest, for topping up a practice round.
+export function weakReviewKeys() {
+  return Object.entries(state.review)
+    .filter(([, r]) => r.wrong > 0 || r.box <= 1)
+    .sort((a, b) => a[1].box - b[1].box || b[1].wrong - a[1].wrong)
+    .map(([k]) => k);
+}
+
+export function completeProject(id, stars) {
+  const prev = state.projects[id];
+  state.projects[id] = { stars: Math.max(stars, prev ? prev.stars : 0), times: (prev ? prev.times : 0) + 1, last: dayKey() };
+  save();
+  return { first: !prev };
 }
 
 export function addCoins(n) { state.coins += n; save(); }

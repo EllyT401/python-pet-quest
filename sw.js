@@ -1,6 +1,6 @@
 // Offline support. App files: network first (so updates arrive), falling back to the cache.
 // Python engine, fonts and icons: cache first (they're big and rarely change).
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `pypet-shell-${VERSION}`;
 const BIG = 'pypet-engine-314.0.8';
 
@@ -8,8 +8,8 @@ const SHELL_FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/app.js', 'js/state.js', 'js/pet.js', 'js/lesson.js', 'js/editor.js', 'js/markup.js',
   'js/python.js', 'js/py-worker.js', 'js/fx.js', 'py/harness.py',
-  'js/content/index.js', 'js/content/util.js', 'js/content/world1.js', 'js/content/world2.js',
-  'js/content/world3.js', 'js/content/world4.js', 'js/content/world5.js',
+  'js/content/index.js', 'js/content/util.js', 'js/content/tricks.js',
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap(n => [`js/content/world${n}.js`, `js/content/project${n}.js`]),
 ];
 const BIG_FILES = [
   'vendor/pyodide/pyodide.mjs', 'vendor/pyodide/pyodide.asm.mjs', 'vendor/pyodide/pyodide.asm.wasm',
