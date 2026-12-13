@@ -38,8 +38,22 @@ export default {
   title: 'Boxes with names',
   emoji: '📦',
   steps: [ /* 5–7 steps */ ],
+  cheat: {                       // REQUIRED: the lesson's cheat-sheet card (Notes tab)
+    text: 'A variable is a named box. `=` puts a value in it.',   // 1–2 short sentences
+    code: c`
+      name = "Noodle"
+      age = 3
+      print(name, age)
+    `,                           // 2–6 lines, must run without errors
+    // inputs: ['Sam'],          // optional, if the code uses input()
+    // files: { 'notes.txt': 'hi' }, // optional, if the code reads a file
+  },
 }
 ```
+
+The cheat sheet is what the learner looks things up in later, on a phone.
+Make `code` a tiny, copyable example of the lesson's key idea(s), with a
+`# comment` where it helps. Keep `text` to plain, short sentences.
 
 A lesson should mix step types: start with a `learn` card, then a check
 question, then hands-on work. Every lesson needs at least one hands-on step
@@ -64,6 +78,15 @@ Text fields support `` `inline code` ``, `**bold**` and blank-line paragraphs
   expectError: false, // optional: true if the code is meant to show an error
 }
 ```
+
+### Files (any step that runs code)
+
+Add `files: { 'sales.csv': 'day,amount\n...' }` to a step and those files
+exist in the current folder when the code runs (a fresh folder every run, so
+nothing leaks between steps). Learner code can `open()`, read and write them.
+In a `py` check, `read_file('report.txt')` returns the text of a file the
+learner wrote (or `None`). Available on `learn` (with `run: true`),
+`predict`, `order`, `code`, `fix` and `pet` steps, and on `cheat`.
 
 ### mcq: multiple choice
 ```js
@@ -174,3 +197,60 @@ just printing the answer, also check the variable (`ns`) or use `contains`.
 
 Stats stay between 0 and 10. Don't rely on `pet.name` having a particular value
 in output checks.
+
+### Unlockable tricks
+
+Finishing each world teaches the pet a new trick (see `js/content/tricks.js`,
+which also adds a bonus step to the end of each world). A lesson may use the
+tricks from **earlier** worlds, never its own world's or later ones.
+
+| Unlocked by | Python | effect |
+|-------------|--------|--------|
+| w1 Hello Island | `pet.wiggle()` | wiggle |
+| w2 Variable Valley | `pet.roll()` | energy −1 |
+| w3 String Springs | `pet.sing(text)` | sings the text; happiness +1 |
+| w4 Decision Desert | `pet.backflip()` | energy −2, happiness +1 |
+| w5 Loop Lagoon | `pet.fetch(item)` | energy −1; **returns** the item string |
+| w6 Function Forest | `pet.fly()` | energy −2 |
+| w7 Dictionary Docks | `pet.paint(colour)` | paints a colour |
+| w8 File Factory | `pet.build(thing)` | energy −1 |
+| w9 Data Dunes | `pet.magic()` | happiness to 10 |
+
+Actions record extra data: `say`/`sing` → `text`, `eat` → `food`,
+`play` → `toy`, `fetch` → `item`, `paint` → `colour`, `build` → `thing`.
+
+## What Python is available
+
+Python 3.13+ with the standard library (`csv`, `statistics`, `math`,
+`datetime`, `json`, etc.). No third-party packages (no pandas). Don't use
+`random` or the current date/time in anything that is checked or predicted:
+results must be the same every run.
+
+## Projects
+
+A project is a longer, guided build that unlocks when a world is finished.
+Each lives in its own file `js/content/projectN.js`:
+
+```js
+import { c } from './util.js';
+
+export default {
+  id: 'p2',
+  world: 'w2',                   // unlocks when this world is complete
+  title: 'Pay Calculator',
+  emoji: '💰',
+  blurb: 'Build a tool that works out a week of pay.',   // one line
+  steps: [ /* 6–9 steps, same step types as lessons */ ],
+};
+```
+
+- Start with a `learn` step that sets the scene (what we're building and why
+  it's useful at work or home).
+- Then mostly `code` steps that **grow one program**: each step's `starter` is
+  the previous step's `solution`, and the learner adds a few lines.
+- The checks for each step should check the whole program so far.
+- End with a step that runs the finished program, and a closing `learn` step
+  celebrating it and suggesting one way they could change it themselves.
+- Only use concepts from this world and earlier ones. Projects can be a bit
+  longer than lesson code (up to ~15 lines by the end) because the learner only
+  adds a few lines at a time.

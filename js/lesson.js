@@ -115,7 +115,7 @@ export function playSteps(root, steps, opts) {
 
   // ---------- learn ----------
   function renderLearn(wrap, s, i) {
-    wrap.insertAdjacentHTML('beforeend', `<div class="tag">📖 Learn</div>${s.title ? `<h2>${esc(s.title)}</h2>` : ''}<div class="prose">${md(s.text)}</div>`);
+    wrap.insertAdjacentHTML('beforeend', `<div class="tag">📖 Learn</div>${s.title ? `<h2>${esc(s.title)}</h2>` : ''}<div class="prose">${md(s.text)}</div>${filesHTML(s.files)}`);
     if (s.code && s.run) {
       const sandbox = codeSandbox(wrap, s, { label: s.expectError ? '▶ Run it (see the error)' : '▶ Run it', small: true });
       cleanup.push(sandbox.destroy);
@@ -130,7 +130,7 @@ export function playSteps(root, steps, opts) {
   function renderChoice(wrap, s, i) {
     const isPredict = s.type === 'predict';
     const q = isPredict ? (s.q ? `${s.q} What will this print?` : 'What will this print?') : s.q;
-    wrap.insertAdjacentHTML('beforeend', `<div class="tag">${isPredict ? '🔮 Predict' : '❓ Quiz'}</div><h2 class="q">${md(q)}</h2>${s.code ? codeBlock(s.code) : ''}`);
+    wrap.insertAdjacentHTML('beforeend', `<div class="tag">${isPredict ? '🔮 Predict' : '❓ Quiz'}</div><h2 class="q">${md(q)}</h2>${filesHTML(s.files)}${s.code ? codeBlock(s.code) : ''}`);
     const order = shuffle(s.options.map((_, k) => k));
     const list = document.createElement('div');
     list.className = 'options' + (isPredict ? ' mono' : '');
@@ -212,6 +212,7 @@ export function playSteps(root, steps, opts) {
   function renderCode(wrap, s, i) {
     const tag = { code: '⌨️ Write code', fix: '🐞 Bug hunt', pet: '🐾 Pet code' }[s.type];
     wrap.insertAdjacentHTML('beforeend', `<div class="tag">${tag}</div><h2 class="q">${md(s.q)}</h2>`);
+    wrap.insertAdjacentHTML('beforeend', filesHTML(s.files));
     if (s.inputs && s.inputs.length) {
       wrap.insertAdjacentHTML('beforeend', `<div class="note">🎤 When your code uses <code>input()</code>, we'll type: ${s.inputs.map(v => `<b>${esc(v)}</b>`).join(', ')}</div>`);
     }
@@ -269,7 +270,7 @@ export function playSteps(root, steps, opts) {
       runBtn.textContent = 'Running…';
       let res;
       try {
-        res = await runPython(editor.value, { inputs: s.inputs || [], check: s.check, pet_name: opts.petName, pet_stats: s.petStats || {} });
+        res = await runPython(editor.value, { inputs: s.inputs || [], files: s.files || {}, check: s.check, pet_name: opts.petName, pet_stats: s.petStats || {} });
       } catch (err) {
         res = { ok: false, output: '', actions: [], passed: false, error: { type: 'Error', message: String(err.message || err), hint: 'Python had trouble starting. Check your connection and try again.' } };
       }
@@ -327,7 +328,7 @@ export function playSteps(root, steps, opts) {
     btn.onclick = async () => {
       btn.dataset.busy = '1';
       btn.disabled = true;
-      const res = await runPython(editor.value, { inputs: s.inputs || [], pet_name: opts.petName }).catch(err => ({ ok: false, output: '', actions: [], error: { type: 'Error', message: String(err.message || err), hint: '' } }));
+      const res = await runPython(editor.value, { inputs: s.inputs || [], files: s.files || {}, pet_name: opts.petName }).catch(err => ({ ok: false, output: '', actions: [], error: { type: 'Error', message: String(err.message || err), hint: '' } }));
       delete btn.dataset.busy;
       btn.disabled = false;
       btn.textContent = label;
@@ -340,6 +341,13 @@ export function playSteps(root, steps, opts) {
 
   show();
   return { destroy: teardown };
+}
+
+// Shows the files a step provides, like little documents you can tap open.
+export function filesHTML(files) {
+  const names = Object.keys(files || {});
+  if (!names.length) return '';
+  return `<div class="files">${names.map(n => `<details class="file"><summary>📄 ${esc(n)}</summary><pre>${esc(files[n])}</pre></details>`).join('')}</div>`;
 }
 
 export function renderOutput(el, res) {

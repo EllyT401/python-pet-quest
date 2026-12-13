@@ -3,7 +3,7 @@
 // Then run:              node tools/e2e.mjs        (or: node tools/e2e.mjs w3   for one world)
 import { execSync } from 'node:child_process';
 const pw = await import(execSync('npm root -g').toString().trim() + '/playwright/index.mjs');
-const { WORLDS } = await import(new URL('../js/content/index.js', import.meta.url).href);
+const { WORLDS, PROJECTS } = await import(new URL('../js/content/index.js', import.meta.url).href);
 const SHOTS = new URL('./.shots/', import.meta.url).pathname;
 import { mkdirSync } from 'node:fs'; mkdirSync(SHOTS, { recursive: true });
 const only = process.argv[2]; // optional lesson id prefix
@@ -29,12 +29,14 @@ await page.screenshot({ path: SHOTS + '02-home-egg.png' });
 
 const problems = [];
 let shotCount = 0;
-for (const w of WORLDS) for (const l of w.lessons) {
+const ITEMS = [...WORLDS.flatMap(w => w.lessons.map(l => ({ ...l, url: '#/lesson/' + l.id }))), ...PROJECTS.map(p => ({ ...p, url: '#/project/' + p.id }))];
+for (const l of ITEMS) {
   if (only && !l.id.startsWith(only)) { // mark complete quickly
+    if (l.id.startsWith('p')) continue;
     await page.evaluate(id => { const s = window.pypet.state.getState(); s.completed[id] = { stars: 3, times: 1 }; s.hatched = true; window.pypet.state.save(); }, l.id);
     continue;
   }
-  await page.goto('http://localhost:8123/#/lesson/' + l.id);
+  await page.goto('http://localhost:8123/' + l.url);
   await page.waitForSelector('.lesson-body .step');
   const seen = new Set();
   for (let guard = 0; guard < 40; guard++) {
@@ -103,6 +105,10 @@ await page.goto('http://localhost:8123/#/map'); await page.waitForTimeout(400);
 await page.screenshot({ path: SHOTS + '91-map.png' });
 await page.goto('http://localhost:8123/#/pet'); await page.waitForTimeout(400);
 await page.screenshot({ path: SHOTS + '92-pet.png' });
+await page.goto('http://localhost:8123/#/notes'); await page.waitForTimeout(400);
+await page.screenshot({ path: SHOTS + '95-notes.png' });
+await page.goto('http://localhost:8123/#/pet'); await page.waitForTimeout(300); await page.click('.tab[data-tab="tricks"]'); await page.waitForTimeout(300);
+await page.screenshot({ path: SHOTS + '96-tricks.png' });
 await page.goto('http://localhost:8123/#/me'); await page.waitForTimeout(400);
 await page.screenshot({ path: SHOTS + '93-me.png', fullPage: true });
 await page.goto('http://localhost:8123/#/play'); await page.waitForSelector('.run:not([disabled])', { timeout: 60000 });

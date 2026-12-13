@@ -11,6 +11,15 @@ export default {
       id: 'w5l1',
       title: 'Lists',
       emoji: '📋',
+      cheat: {
+        text: 'A list holds many items in order, inside `[ ]`. `list[0]` is the first item and `len()` counts them.',
+        code: c`
+          days = ["Mon", "Tue", "Wed"]
+          print(days[0])    # Mon
+          print(days[-1])   # Wed
+          print(len(days))  # 3
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -90,6 +99,15 @@ export default {
       id: 'w5l2',
       title: 'Changing lists',
       emoji: '✏️',
+      cheat: {
+        text: '`.append()` adds an item to the end; `list[i] = new` replaces one. The last index is one less than the length.',
+        code: c`
+          shopping = ["bread", "eggs"]
+          shopping.append("tea")  # add to the end
+          shopping[0] = "rice"    # replace the first
+          print(shopping)         # ['rice', 'eggs', 'tea']
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -183,6 +201,15 @@ export default {
       id: 'w5l3',
       title: 'for loops',
       emoji: '🔁',
+      cheat: {
+        text: 'A `for` loop runs its indented lines once for each item, with the loop variable holding the current item.',
+        code: c`
+          tasks = ["email Sam", "book room"]
+          for task in tasks:
+              print("To do:", task)
+          print("All listed")  # after the loop
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -290,6 +317,15 @@ export default {
       id: 'w5l4',
       title: 'Repeat with range()',
       emoji: '🎯',
+      cheat: {
+        text: '`range(5)` gives 0 to 4, so `for i in range(5):` repeats 5 times. `range(1, 6)` gives 1 to 5.',
+        code: c`
+          for i in range(3):
+              pet.jump()        # 3 times
+          for day in range(1, 6):
+              print("Day", day)  # Day 1 to Day 5
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -387,6 +423,17 @@ export default {
       id: 'w5l5',
       title: 'Adding things up',
       emoji: '➕',
+      cheat: {
+        text: 'Start a total at 0 before the loop and `+=` each item. `sum()` is the shortcut; average is total divided by `len()`.',
+        code: c`
+          sales = [120, 80, 150]
+          total = 0
+          for sale in sales:
+              total += sale
+          print(total, sum(sales))      # 350 350
+          print(total / len(sales))     # average
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -504,6 +551,17 @@ export default {
       id: 'w5l6',
       title: 'Loops with if',
       emoji: '🔍',
+      cheat: {
+        text: 'Put an `if` inside a loop to act on only some items, or to count the matches.',
+        code: c`
+          sales = [150, 90, 200]
+          count = 0
+          for s in sales:
+              if s > 100:
+                  count += 1
+          print("Big sales:", count)  # 2
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -625,6 +683,16 @@ export default {
       id: 'w5l7',
       title: 'while loops',
       emoji: '⏳',
+      cheat: {
+        text: 'A `while` loop repeats as long as its condition is True. Change something inside it, or it loops forever.',
+        code: c`
+          n = 3
+          while n > 0:
+              print(n)
+              n -= 1  # without this it never stops
+          print("Lift off!")
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -738,6 +806,16 @@ export default {
       id: 'w5l8',
       title: 'Lagoon challenge',
       emoji: '🏆',
+      cheat: {
+        text: 'Recap: lists, `for` loops, `range()`, running totals with `sum()` and loops with `if`.',
+        code: c`
+          todo = ["Email Sam", "Book room"]
+          for task in todo:
+              print("- " + task)
+          sales = [120, 200, 130]
+          print(f"Total: {sum(sales)}")
+        `,
+      },
       steps: [
         {
           type: 'learn',

@@ -11,6 +11,14 @@ export default {
       id: 'w3l1',
       title: 'Joining strings',
       emoji: '🔗',
+      cheat: {
+        text: 'With strings, `+` joins them (add your own spaces) and `*` repeats them.',
+        code: c`
+          name = "Noodle"
+          print("Hi " + name)  # Hi Noodle
+          print("-" * 10)      # ----------
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -92,6 +100,15 @@ export default {
       id: 'w3l2',
       title: 'Numbers vs text',
       emoji: '🔀',
+      cheat: {
+        text: '`"5"` is text and `5` is a number, and you cannot `+` them together. Convert with `str()`, `int()` or `float()`.',
+        code: c`
+          age = 30
+          print("Age: " + str(age))  # number to text
+          price = "12"
+          print(int(price) + 8)      # text to number: 20
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -171,6 +188,15 @@ export default {
       id: 'w3l3',
       title: 'f-strings',
       emoji: '✨',
+      cheat: {
+        text: 'Put `f` before the quotes and drop variables or maths inside `{ }`.',
+        code: c`
+          name = "Jo"
+          hours = 8
+          rate = 30
+          print(f"Hi {name}, you earned {hours * rate} today.")
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -267,6 +293,15 @@ export default {
       id: 'w3l4',
       title: 'Length and positions',
       emoji: '📏',
+      cheat: {
+        text: '`len()` counts characters. Square brackets grab one character: `[0]` is the first and `[-1]` is the last.',
+        code: c`
+          word = "Python"
+          print(len(word))  # 6
+          print(word[0])    # P
+          print(word[-1])   # n
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -352,6 +387,15 @@ export default {
       id: 'w3l5',
       title: 'String methods',
       emoji: '🧽',
+      cheat: {
+        text: 'String methods tidy text: `.upper()`, `.lower()`, `.title()`, `.strip()`, `.replace()`. They give back a new string, so save it.',
+        code: c`
+          name = "  aLEX smith "
+          clean = name.strip().title()  # chain methods
+          print(clean)                  # Alex Smith
+          print("01-02-2025".replace("-", "/"))
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -435,6 +479,14 @@ export default {
       id: 'w3l6',
       title: 'Asking questions',
       emoji: '💬',
+      cheat: {
+        text: '`input()` asks a question, waits for an answer and gives it back as a string.',
+        code: c`
+          food = input("Favourite food? ")
+          print(f"I love {food} too!")
+        `,
+        inputs: ['pizza'],
+      },
       steps: [
         {
           type: 'learn',
@@ -518,6 +570,16 @@ export default {
       id: 'w3l7',
       title: 'Numbers from input',
       emoji: '🔢',
+      cheat: {
+        text: '`input()` always gives text. Wrap it in `int()` or `float()` to get a number you can do maths with.',
+        code: c`
+          age = int(input("Age? "))
+          price = float(input("Price? "))
+          print(f"Next year you will be {age + 1}")
+          print(price * 2)
+        `,
+        inputs: ['30', '2.5'],
+      },
       steps: [
         {
           type: 'learn',
@@ -615,6 +677,17 @@ export default {
       id: 'w3l8',
       title: 'Springs challenge',
       emoji: '🏆',
+      cheat: {
+        text: 'Recap: f-strings, string methods, `len()`, `*` to repeat and `input()` for answers.',
+        code: c`
+          first = input("First name? ")
+          email = f"{first.lower()}@pypet.com"
+          line = "=" * len(email)
+          print(line)
+          print(email)
+        `,
+        inputs: ['Sam'],
+      },
       steps: [
         {
           type: 'learn',

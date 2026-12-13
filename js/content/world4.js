@@ -33,6 +33,15 @@ export default {
       id: 'w4l1',
       title: 'True or False',
       emoji: '⚖️',
+      cheat: {
+        text: 'Comparisons answer `True` or `False`. Use `==` to compare (one `=` stores a value).',
+        code: c`
+          hours = 42
+          print(hours > 38)   # True
+          print(hours == 40)  # False
+          print(hours != 40)  # True (not equal)
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -105,6 +114,15 @@ export default {
       id: 'w4l2',
       title: 'if',
       emoji: '🚦',
+      cheat: {
+        text: '`if` runs the indented lines only when its condition is True. End the line with `:` and indent 4 spaces.',
+        code: c`
+          temp = 30
+          if temp > 25:
+              print("Hot day! Drink water.")
+          print("Weather check done")  # always runs
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -206,6 +224,16 @@ export default {
       id: 'w4l3',
       title: 'else',
       emoji: '🔀',
+      cheat: {
+        text: '`else:` runs when the `if` condition is False, so exactly one of the two paths runs.',
+        code: c`
+          number = 7
+          if number % 2 == 0:
+              print("Even")
+          else:
+              print("Odd")
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -314,6 +342,18 @@ export default {
       id: 'w4l4',
       title: 'elif',
       emoji: '🪜',
+      cheat: {
+        text: '`elif` adds more conditions. Python runs the first True one and skips the rest.',
+        code: c`
+          temp = 22
+          if temp > 30:
+              print("Hot")
+          elif temp > 15:
+              print("Warm")
+          else:
+              print("Cold")
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -419,6 +459,16 @@ export default {
       id: 'w4l5',
       title: 'and, or, not',
       emoji: '🧩',
+      cheat: {
+        text: '`and` needs both sides True, `or` needs at least one, and `not` flips True and False.',
+        code: c`
+          weekday = True
+          hour = 8
+          if weekday and hour < 9:
+              print("Alarm!")
+          print(not weekday)  # False
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -507,6 +557,15 @@ export default {
       id: 'w4l6',
       title: 'Comparing text',
       emoji: '🔤',
+      cheat: {
+        text: 'Text must match exactly, capitals included, so use `.lower()` first. `in` checks if text appears inside other text.',
+        code: c`
+          reply = "Yes"
+          print(reply.lower() == "yes")  # True
+          subject = "URGENT: Server down"
+          print("urgent" in subject.lower())  # True
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -593,6 +652,16 @@ export default {
       id: 'w4l7',
       title: 'Pet decisions',
       emoji: '🐶',
+      cheat: {
+        text: '`pet.is_hungry()` and `pet.is_tired()` give True or False, so they fit straight into an `if`.',
+        code: c`
+          if pet.is_hungry():
+              pet.eat("carrot")
+          if pet.energy < 4:
+              pet.sleep()
+          pet.say("Love you!")  # not indented: always runs
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -678,6 +747,16 @@ export default {
       id: 'w4l8',
       title: 'Desert challenge',
       emoji: '🏆',
+      cheat: {
+        text: 'Recap: compare with `>` `==` and friends, then choose a path with `if`, `elif` and `else`.',
+        code: c`
+          hours = 40
+          if hours > 38:
+              print("Overtime:", (hours - 38) * 45)
+          else:
+              print("No overtime")
+        `,
+      },
       steps: [
         {
           type: 'learn',

@@ -11,6 +11,15 @@ export default {
       id: 'w2l1',
       title: 'Boxes with names',
       emoji: '📦',
+      cheat: {
+        text: 'A variable is a named box: `=` puts a value in it. Use the name without quotes to get the value back.',
+        code: c`
+          task = "Send report"
+          print(task)    # Send report
+          print("task")  # just the word task
+          pet.eat("banana")
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -90,6 +99,16 @@ export default {
       id: 'w2l2',
       title: 'Changing values',
       emoji: '🔄',
+      cheat: {
+        text: 'Using `=` again replaces the old value. Python works out the right side first, so `done = done + 1` adds 1.',
+        code: c`
+          mood = "sleepy"
+          mood = "happy"   # old value replaced
+          done = 3
+          done = done + 1  # now 4
+          print(mood, done)
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -178,6 +197,15 @@ export default {
       id: 'w2l3',
       title: 'Good names',
       emoji: '🏷️',
+      cheat: {
+        text: 'Names use letters, numbers and `_`, with no spaces and no number first. Capitals count, so stick to lowercase snake_case.',
+        code: c`
+          first_name = "Sam"
+          unread_emails = 14
+          print(first_name, unread_emails)
+          # score and Score are different boxes
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -260,6 +288,16 @@ export default {
       id: 'w2l4',
       title: 'Maths with variables',
       emoji: '🧮',
+      cheat: {
+        text: 'Variables can hold numbers and be used in maths. Store answers in new, clearly named variables.',
+        code: c`
+          budget = 1000
+          rent = 450
+          food = 200
+          remaining = budget - rent - food
+          print(remaining)  # 350
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -355,6 +393,15 @@ export default {
       id: 'w2l5',
       title: 'More operators',
       emoji: '➗',
+      cheat: {
+        text: '`//` keeps the whole number, `%` gives the remainder and `**` is a power. Use brackets to do something first.',
+        code: c`
+          print(135 // 60)     # 2 (whole hours)
+          print(135 % 60)      # 15 (minutes left over)
+          print(2 ** 3)        # 8
+          print((2 + 3) * 4)   # 20, brackets first
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -441,6 +488,15 @@ export default {
       id: 'w2l6',
       title: 'Whole numbers and decimals',
       emoji: '🔬',
+      cheat: {
+        text: 'An `int` is a whole number and a `float` has a decimal point. `/` always gives a float; `round(x, 2)` rounds to 2 places.',
+        code: c`
+          print(type(5), type(2.5))  # int and float
+          print(6 / 2)               # 3.0
+          sales = 1234.567
+          print("Sales:", round(sales, 2))  # Sales: 1234.57
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -523,6 +579,16 @@ export default {
       id: 'w2l7',
       title: 'Shortcuts and pet stats',
       emoji: '📊',
+      cheat: {
+        text: '`+=`, `-=` and `*=` change a variable by a bit. Your pet has number stats you can read: `pet.hunger`, `pet.energy`, `pet.happiness`.',
+        code: c`
+          inbox = 20
+          inbox -= 8   # same as inbox = inbox - 8
+          inbox += 5
+          print(inbox)  # 17
+          print("Hunger:", pet.hunger)
+        `,
+      },
       steps: [
         {
           type: 'learn',
@@ -645,6 +711,18 @@ export default {
       id: 'w2l8',
       title: 'Valley challenge',
       emoji: '🏆',
+      cheat: {
+        text: 'Recap: store values in well-named variables, do maths with them, update with `+=` and read pet stats.',
+        code: c`
+          hours = 37.5
+          rate = 40
+          pay = hours * rate
+          print("Pay:", pay)
+          start = pet.energy
+          pet.sleep()
+          print("Energy gained:", pet.energy - start)
+        `,
+      },
       steps: [
         {
           type: 'learn',
