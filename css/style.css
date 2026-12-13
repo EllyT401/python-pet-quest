@@ -489,8 +489,9 @@ main { padding: 8px 16px calc(96px + var(--safe-b)); }
 .trick-text { flex: 1; display: flex; flex-direction: column; }
 .trick-text small { color: var(--muted); font-weight: 600; }
 .trick-play { color: var(--violet); font-weight: 900; }
-.screen-pet .tabs { flex-wrap: wrap; }
-.screen-pet .tab { font-size: .85rem; }
+.screen-pet .tabs { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+.screen-pet .tabs::-webkit-scrollbar { display: none; }
+.screen-pet .tab { font-size: .85rem; flex: 0 0 auto; padding: 10px 12px; }
 
 .search { width: 100%; font: inherit; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line); margin-bottom: 14px; background: #fff; color: var(--ink); }
 .search:focus { outline: none; border-color: var(--violet); }
@@ -507,3 +508,33 @@ main { padding: 8px 16px calc(96px + var(--safe-b)); }
 .final-code { text-align: left; margin-bottom: 16px; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 10px 12px; }
 .final-code summary { font-weight: 800; cursor: pointer; }
 .final-code .code-block { margin: 10px 0 2px; font-size: 13px; }
+
+/* ---------- v3: legend stage, room toys, shop ---------- */
+.legend-aura { animation: aura 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.legend-spark { animation: twinkle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ls1 { animation-delay: .4s; } .ls2 { animation-delay: .9s; } .ls3 { animation-delay: 1.3s; } .ls4 { animation-delay: 1.7s; }
+@keyframes aura { 0%, 100% { opacity: .7; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes twinkle { 0%, 100% { opacity: .2; transform: scale(.5) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(45deg); } }
+
+.room-toy { position: absolute; right: 5%; bottom: 3%; font-size: 2.1rem; z-index: 1; filter: drop-shadow(0 3px 2px rgba(0,0,0,.18)); animation: bob 5s ease-in-out infinite; }
+.room-snow { background: linear-gradient(#cbd5e1, #f1f5f9 70%); }
+.room-snow .room-floor { background: linear-gradient(#ffffff, #e2e8f0); border-radius: 60% 40% 0 0 / 30% 25% 0 0; }
+.room-desert { background: linear-gradient(#fdba74, #fef3c7 70%); }
+.room-desert .room-floor { background: linear-gradient(#fcd34d, #d97706); border-radius: 40% 60% 0 0 / 25% 30% 0 0; }
+.room-library { background: repeating-linear-gradient(90deg, #7c2d12 0 6px, #92400e 6px 60px); }
+.room-library .room-floor { background: repeating-linear-gradient(90deg, #a16207 0 46px, #854d0e 46px 48px); }
+.room-library .decor.d3 { top: 8%; }
+.room-underwater { background: linear-gradient(#0ea5e9, #0369a1 85%); }
+.room-underwater .room-floor { background: linear-gradient(#fde68a, #eab308); border-radius: 50% 50% 0 0 / 20% 20% 0 0; }
+.room-underwater .decor.d1 { animation: bob 3s ease-in-out infinite; }
+.room-candyland { background: linear-gradient(#f9a8d4, #fdf2f8 70%); }
+.room-candyland .room-floor { background: repeating-linear-gradient(135deg, #f472b6 0 14px, #fce7f3 14px 28px); }
+.room-festive { background: linear-gradient(#1e3a8a, #3b82f6 80%); }
+.room-festive .room-floor { background: linear-gradient(#ffffff, #dbeafe); }
+.room-castle { background: radial-gradient(circle at 50% 110%, #fde68a, #c084fc 55%, #4c1d95); }
+.room-castle .room-floor { background: repeating-linear-gradient(90deg, #a8a29e 0 38px, #78716c 38px 40px); }
+.room-castle .decor.d0 { font-size: 2.6rem; }
+.shop-item.locked { opacity: .6; }
+.shop-item.locked small { color: var(--muted); }
+.shop-item.legendary { border-color: #facc15; box-shadow: 0 4px 0 #eab308; background: linear-gradient(#fffbeb, #fff); }
+.shop-item.legendary.locked { opacity: .75; }

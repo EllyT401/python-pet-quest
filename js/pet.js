@@ -23,6 +23,13 @@ export const PALETTES = {
   gold: { body: '#fbbf24', belly: '#fef3c7', dark: '#d97706' },
   midnight: { body: '#64748b', belly: '#e2e8f0', dark: '#1e293b' },
   rainbow: { body: 'url(#rainbow)', belly: '#ffffff', dark: '#7c3aed' },
+  ocean: { body: '#06b6d4', belly: '#cffafe', dark: '#0e7490' },
+  forest: { body: '#65a30d', belly: '#ecfccb', dark: '#3f6212' },
+  sunset: { body: 'url(#sunset)', belly: '#fff7ed', dark: '#c2410c' },
+  lava: { body: 'url(#lava)', belly: '#fef3c7', dark: '#991b1b' },
+  galaxy: { body: 'url(#galaxy)', belly: '#e9d5ff', dark: '#312e81' },
+  candy: { body: 'url(#candy)', belly: '#ffffff', dark: '#be123c' },
+  legendgold: { body: 'url(#legendgold)', belly: '#fffbeb', dark: '#a16207' },
 };
 
 // XP needed for each growth stage
@@ -32,6 +39,7 @@ export const STAGES = [
   { id: 'child', name: 'Kid', xp: 300, scale: 0.76 },
   { id: 'teen', name: 'Teen', xp: 1000, scale: 0.9 },
   { id: 'adult', name: 'Grown-up', xp: 2200, scale: 1 },
+  { id: 'legend', name: 'Legend', xp: 4500, scale: 1 },
 ];
 
 export function stageFor(xp, hatched) {
@@ -50,7 +58,13 @@ export function nextStage(xp, hatched) {
 const RAINBOW_DEF = `<defs><linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="1">
   <stop offset="0" stop-color="#f87171"/><stop offset=".25" stop-color="#fbbf24"/>
   <stop offset=".5" stop-color="#4ade80"/><stop offset=".75" stop-color="#60a5fa"/>
-  <stop offset="1" stop-color="#c084fc"/></linearGradient></defs>`;
+  <stop offset="1" stop-color="#c084fc"/></linearGradient>
+  <linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset=".55" stop-color="#fb923c"/><stop offset="1" stop-color="#facc15"/></linearGradient>
+  <linearGradient id="lava" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset=".5" stop-color="#f97316"/><stop offset="1" stop-color="#dc2626"/></linearGradient>
+  <radialGradient id="galaxy" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#a78bfa"/><stop offset=".5" stop-color="#6d28d9"/><stop offset="1" stop-color="#1e1b4b"/></radialGradient>
+  <pattern id="candy" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="22" height="22" fill="#fff1f2"/><rect width="11" height="22" fill="#f43f5e"/></pattern>
+  <linearGradient id="legendgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".45" stop-color="#facc15"/><stop offset=".7" stop-color="#fef9c3"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+  <radialGradient id="aura" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#fde047" stop-opacity=".75"/><stop offset=".6" stop-color="#facc15" stop-opacity=".25"/><stop offset="1" stop-color="#facc15" stop-opacity="0"/></radialGradient></defs>`;
 
 function eyes(x1, x2, y, mood, r = 7) {
   const one = (x) => {
@@ -163,9 +177,14 @@ export function petSVG({ species = 'blob', color = 'classic', hat = null, stage 
   if (stage === 'egg') {
     inner = `<g class="pet-body">${drawEgg(species, p)}</g>`;
   } else {
-    const { svg, hatY } = DRAW[species](p, stage, mood);
+    // A Legend is a grown-up with a golden glow and sparkles.
+    const legend = stage === 'legend';
+    const { svg, hatY } = DRAW[species](p, legend ? 'adult' : stage, mood);
     const hatSvg = hat ? `<text x="100" y="${hatY + 8}" text-anchor="middle" font-size="46" class="pet-hat">${hat}</text>` : '';
-    inner = `<g class="pet-body" transform="translate(100 186) scale(${st.scale}) translate(-100 -186)">${svg}${hatSvg}</g>`;
+    const aura = legend ? '<ellipse cx="100" cy="118" rx="96" ry="84" fill="url(#aura)" class="legend-aura"/>' : '';
+    const sparks = legend ? [[28, 60, 9], [172, 74, 7], [40, 150, 6], [166, 140, 8], [100, 18, 6]].map(([x, y, r], k) =>
+      `<path d="M${x} ${y - r} L${x + r * 0.3} ${y - r * 0.3} L${x + r} ${y} L${x + r * 0.3} ${y + r * 0.3} L${x} ${y + r} L${x - r * 0.3} ${y + r * 0.3} L${x - r} ${y} L${x - r * 0.3} ${y - r * 0.3} Z" fill="#facc15" class="legend-spark ls${k}"/>`).join('') : '';
+    inner = `${aura}<g class="pet-body" transform="translate(100 186) scale(${st.scale}) translate(-100 -186)">${svg}${hatSvg}</g>${sparks}`;
   }
   return `<svg viewBox="0 0 200 200" class="pet-svg" aria-hidden="true">${RAINBOW_DEF}
     <ellipse cx="100" cy="188" rx="${stage === 'egg' ? 42 : 58 * st.scale}" ry="7" fill="#000" opacity=".12" class="pet-shadow"/>${inner}</svg>`;

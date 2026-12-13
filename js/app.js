@@ -32,6 +32,13 @@ const ROOM_DECOR = {
   forest: ['🌲', '🍄', '🌳', '🐿️', '🌲'],
   city: ['🏙️', '🌙', '✨', '🏢', '⭐'],
   space: ['🪐', '⭐', '🚀', '🌙', '✨'],
+  snow: ['⛄', '❄️', '🌲', '☁️', '❄️'],
+  desert: ['🌵', '☀️', '🐪', '🌵', '🦎'],
+  library: ['📚', '🕯️', '📜', '🪟', '📖'],
+  underwater: ['🐠', '🫧', '🐙', '🪸', '🐟'],
+  candyland: ['🍭', '🧁', '🍬', '☁️', '🍩'],
+  festive: ['🎄', '⭐', '🎁', '❄️', '🔔'],
+  castle: ['🏰', '🚩', '✨', '🐉', '👑'],
 };
 const TAP_LINES = ['Hehe!', 'print("I love you")', 'More Python please!', 'You\'re doing great!', 'Wheee!', 'Let\'s learn!', 'Snack time?', 'Boop!', 'I believe in you!'];
 
@@ -88,9 +95,10 @@ function navBar(active) {
     `<a href="#/${id}" class="nav-item ${active === id ? 'active' : ''}"><span class="nav-ic">${ic}</span><span>${label}</span></a>`).join('')}</nav>`;
 }
 
-function roomHTML(room, extra = '') {
+function roomHTML(room, extra = '', toy = st().pet?.toy) {
   const decor = (ROOM_DECOR[room] || ROOM_DECOR.meadow).map((e, k) => `<span class="decor d${k}">${e}</span>`).join('');
-  return `<div class="room room-${room}">${decor}<div class="room-floor"></div>${extra}</div>`;
+  const toyHTML = toy ? `<span class="room-toy">${toy}</span>` : '';
+  return `<div class="room room-${room}">${decor}<div class="room-floor"></div>${toyHTML}${extra}</div>`;
 }
 
 // ---------- onboarding ----------
@@ -158,7 +166,7 @@ function screenHome() {
   const lesson = nextLesson();
   const today = S.todayXP();
   const goalPct = Math.min(100, (today / s.dailyGoal) * 100);
-  const nStage = nxt ? `Grows into a <b>${nxt.name}</b> at ${nxt.xp} XP` : 'Fully grown. What a legend!';
+  const nStage = nxt ? `Grows into a <b>${nxt.name}</b> at ${nxt.xp} XP` : '✨ Legendary! The final form.';
   const stagePct = nxt ? Math.min(100, ((s.xp - stage.xp) / (nxt.xp - stage.xp)) * 100) : 100;
   const dueCount = S.dueReviewKeys().filter(k => STEP_BY_KEY.has(k)).length;
   const openProject = PROJECTS.find(p => worldDone(worldById(p.world)) && !s.projects[p.id]);
@@ -431,21 +439,23 @@ function screenPlay() {
 function screenPet(tab = 'color') {
   const s = st();
   const items = S.SHOP.filter(i => i.type === tab);
-  const equipped = i => (i.type === 'room' ? s.pet.room : s.pet[i.type]) === i.value || (i.type === 'color' && !s.pet.color && i.value === 'classic');
+  const equipped = i => (s.pet[i.type] ?? null) === i.value || (i.type === 'color' && !s.pet.color && i.value === 'classic');
   mount(`${topBar()}<main class="petpage">
     <section class="pet-card">${roomHTML(tab === 'room' && s.preview ? s.preview : s.pet.room, '<div class="home-stage"></div>')}
       <div class="pet-info"><div class="pet-name">${esc(s.pet.name)} <button class="link rename">✏️ rename</button></div></div></section>
     ${s.hatched ? '' : '<p class="note">🥚 Your pet is still an egg. Finish a lesson to hatch it, then dress it up!</p>'}
-    <div class="tabs">${[['color', '🎨 Colours'], ['hat', '🎩 Hats'], ['room', '🏡 Rooms'], ['tricks', '🪄 Tricks']].map(([id, l]) => `<button class="tab ${tab === id ? 'active' : ''}" data-tab="${id}">${l}</button>`).join('')}</div>
+    <div class="tabs">${[['color', '🎨 Colours'], ['hat', '🎩 Hats'], ['room', '🏡 Rooms'], ['toy', '🧸 Toys'], ['tricks', '🪄 Tricks']].map(([id, l]) => `<button class="tab ${tab === id ? 'active' : ''}" data-tab="${id}">${l}</button>`).join('')}</div>
     ${tab === 'tricks' ? trickBookHTML() : ''}
     <div class="shop-grid">${items.map(i => {
       const own = S.owns(i.id);
       const eq = equipped(i);
+      const lock = own ? null : S.lockReason(i);
       const vis = i.type === 'color' ? `<span class="swatch" style="background:${i.swatch}"></span>` : `<span class="shop-ic">${i.icon}</span>`;
-      return `<button class="shop-item ${eq ? 'equipped' : ''} ${own ? 'owned' : ''}" data-id="${i.id}">${vis}<b>${esc(i.name)}</b>
-        <small>${eq ? '✓ Wearing' : own ? 'Tap to use' : `🪙 ${i.cost}`}</small></button>`;
+      const label = eq ? (i.type === 'hat' || i.type === 'color' ? '✓ Wearing' : '✓ Using') : own ? 'Tap to use' : lock ? `🔒 ${lock}` : `🪙 ${i.cost}`;
+      return `<button class="shop-item ${eq ? 'equipped' : ''} ${own ? 'owned' : ''} ${lock ? 'locked' : ''} ${i.stage ? 'legendary' : ''}" data-id="${i.id}">${vis}<b>${esc(i.name)}</b>
+        <small>${label}</small></button>`;
     }).join('')}</div>
-    <p class="muted center small">Earn coins by finishing lessons and practice. Perfect lessons earn bonus coins!</p>
+    <p class="muted center small">Earn coins by finishing lessons and practice. Perfect lessons earn bonus coins! 🔒 items unlock as you level up.</p>
   </main>${navBar('pet')}`, 'screen-pet');
   const ps = new PetStage(app.querySelector('.home-stage'), look);
   app.querySelectorAll('.tab').forEach(b => b.onclick = () => { sfx('tap'); screenPet(b.dataset.tab); });
@@ -461,6 +471,8 @@ function screenPet(tab = 'color') {
   app.querySelectorAll('.shop-item').forEach(b => b.onclick = () => {
     const item = S.SHOP.find(i => i.id === b.dataset.id);
     if (!S.owns(item.id)) {
+      const lock = S.lockReason(item);
+      if (lock) { buzz([30, 40, 30]); toast(item.stage ? `🔒 Unlocks when ${esc(st().pet.name)} becomes a ${lock} (${STAGES.find(x => x.id === item.stage).xp} XP).` : `🔒 Unlocks at ${lock}. Keep learning!`); return; }
       if (st().coins < item.cost) { buzz([30, 40, 30]); toast(`You need 🪙 ${item.cost - st().coins} more coins. Finish a lesson to earn some!`); return; }
       if (!confirm(`Buy ${item.name} for ${item.cost} coins?`)) return;
       S.buy(item);

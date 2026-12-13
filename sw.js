@@ -1,6 +1,6 @@
 // Offline support. App files: network first (so updates arrive), falling back to the cache.
 // Python engine, fonts and icons: cache first (they're big and rarely change).
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL = `pypet-shell-${VERSION}`;
 const BIG = 'pypet-engine-314.0.8';
 
