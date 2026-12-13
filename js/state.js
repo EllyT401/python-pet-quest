@@ -1,5 +1,5 @@
 // Progress saved on this device (localStorage): XP, streak, coins, pet, completed lessons.
-import { stageFor } from './pet.js';
+import { stageFor, STAGES } from './pet.js';
 
 const KEY = 'pypet-quest-v1';
 
@@ -13,6 +13,13 @@ export const SHOP = [
   { id: 'color:gold', type: 'color', value: 'gold', name: 'Gold', cost: 60, swatch: '#fbbf24' },
   { id: 'color:midnight', type: 'color', value: 'midnight', name: 'Midnight', cost: 60, swatch: '#475569' },
   { id: 'color:rainbow', type: 'color', value: 'rainbow', name: 'Rainbow', cost: 150, swatch: 'linear-gradient(135deg,#f87171,#fbbf24,#4ade80,#60a5fa,#c084fc)' },
+  { id: 'color:ocean', type: 'color', value: 'ocean', name: 'Ocean', cost: 50, swatch: '#06b6d4' },
+  { id: 'color:forest', type: 'color', value: 'forest', name: 'Leafy', cost: 50, swatch: '#65a30d' },
+  { id: 'color:sunset', type: 'color', value: 'sunset', name: 'Sunset', cost: 120, level: 5, swatch: 'linear-gradient(180deg,#f472b6,#fb923c,#facc15)' },
+  { id: 'color:candy', type: 'color', value: 'candy', name: 'Candy cane', cost: 140, level: 8, swatch: 'repeating-linear-gradient(135deg,#f43f5e 0 8px,#fff1f2 8px 16px)' },
+  { id: 'color:lava', type: 'color', value: 'lava', name: 'Lava', cost: 160, level: 10, swatch: 'linear-gradient(135deg,#fbbf24,#f97316,#dc2626)' },
+  { id: 'color:galaxy', type: 'color', value: 'galaxy', name: 'Galaxy', cost: 200, level: 14, swatch: 'radial-gradient(circle at 35% 30%,#a78bfa,#6d28d9,#1e1b4b)' },
+  { id: 'color:legendgold', type: 'color', value: 'legendgold', name: 'Legend gold', cost: 250, stage: 'legend', swatch: 'linear-gradient(135deg,#fde68a,#facc15,#fef9c3,#d97706)' },
   // hats
   { id: 'hat:none', type: 'hat', value: null, name: 'No hat', cost: 0, icon: '🚫' },
   { id: 'hat:bow', type: 'hat', value: '🎀', name: 'Bow', cost: 20, icon: '🎀' },
@@ -23,6 +30,15 @@ export const SHOP = [
   { id: 'hat:tophat', type: 'hat', value: '🎩', name: 'Top hat', cost: 60, icon: '🎩' },
   { id: 'hat:grad', type: 'hat', value: '🎓', name: 'Graduate', cost: 80, icon: '🎓' },
   { id: 'hat:crown', type: 'hat', value: '👑', name: 'Crown', cost: 120, icon: '👑' },
+  { id: 'hat:sunhat', type: 'hat', value: '👒', name: 'Sun hat', cost: 30, icon: '👒' },
+  { id: 'hat:sunflower', type: 'hat', value: '🌻', name: 'Sunflower', cost: 30, icon: '🌻' },
+  { id: 'hat:mushroom', type: 'hat', value: '🍄', name: 'Mushroom', cost: 40, icon: '🍄' },
+  { id: 'hat:helmet', type: 'hat', value: '⛑️', name: 'Helmet', cost: 50, icon: '⛑️' },
+  { id: 'hat:star', type: 'hat', value: '⭐', name: 'Gold star', cost: 70, level: 4, icon: '⭐' },
+  { id: 'hat:sparkles', type: 'hat', value: '✨', name: 'Sparkles', cost: 90, level: 6, icon: '✨' },
+  { id: 'hat:unicorn', type: 'hat', value: '🦄', name: 'Unicorn', cost: 130, level: 9, icon: '🦄' },
+  { id: 'hat:planet', type: 'hat', value: '🪐', name: 'Planet', cost: 160, level: 12, icon: '🪐' },
+  { id: 'hat:diamond', type: 'hat', value: '💎', name: 'Diamond', cost: 250, stage: 'legend', icon: '💎' },
   // rooms
   { id: 'room:meadow', type: 'room', value: 'meadow', name: 'Meadow', cost: 0, icon: '🌼' },
   { id: 'room:beach', type: 'room', value: 'beach', name: 'Beach', cost: 40, icon: '🏖️' },
@@ -30,6 +46,26 @@ export const SHOP = [
   { id: 'room:forest', type: 'room', value: 'forest', name: 'Forest', cost: 60, icon: '🌲' },
   { id: 'room:city', type: 'room', value: 'city', name: 'City lights', cost: 80, icon: '🌃' },
   { id: 'room:space', type: 'room', value: 'space', name: 'Outer space', cost: 120, icon: '🚀' },
+  { id: 'room:snow', type: 'room', value: 'snow', name: 'Snowy hill', cost: 60, icon: '⛄' },
+  { id: 'room:desert', type: 'room', value: 'desert', name: 'Desert dunes', cost: 60, icon: '🏜️' },
+  { id: 'room:library', type: 'room', value: 'library', name: 'Library', cost: 80, level: 4, icon: '📚' },
+  { id: 'room:underwater', type: 'room', value: 'underwater', name: 'Under the sea', cost: 110, level: 7, icon: '🐠' },
+  { id: 'room:candyland', type: 'room', value: 'candyland', name: 'Candy land', cost: 130, level: 9, icon: '🍭' },
+  { id: 'room:festive', type: 'room', value: 'festive', name: 'Festive', cost: 130, level: 9, icon: '🎄' },
+  { id: 'room:castle', type: 'room', value: 'castle', name: 'Legend castle', cost: 300, stage: 'legend', icon: '🏰' },
+  // toys (sit in the room next to your pet)
+  { id: 'toy:none', type: 'toy', value: null, name: 'No toy', cost: 0, icon: '🚫' },
+  { id: 'toy:teddy', type: 'toy', value: '🧸', name: 'Teddy', cost: 25, icon: '🧸' },
+  { id: 'toy:plant', type: 'toy', value: '🪴', name: 'Pot plant', cost: 25, icon: '🪴' },
+  { id: 'toy:ball', type: 'toy', value: '⚽', name: 'Ball', cost: 30, icon: '⚽' },
+  { id: 'toy:duck', type: 'toy', value: '🦆', name: 'Rubber duck', cost: 30, icon: '🦆' },
+  { id: 'toy:book', type: 'toy', value: '📘', name: 'Python book', cost: 40, icon: '📘' },
+  { id: 'toy:guitar', type: 'toy', value: '🎸', name: 'Guitar', cost: 60, level: 3, icon: '🎸' },
+  { id: 'toy:skate', type: 'toy', value: '🛹', name: 'Skateboard', cost: 60, level: 5, icon: '🛹' },
+  { id: 'toy:game', type: 'toy', value: '🎮', name: 'Game pad', cost: 80, level: 7, icon: '🎮' },
+  { id: 'toy:scope', type: 'toy', value: '🔭', name: 'Telescope', cost: 100, level: 10, icon: '🔭' },
+  { id: 'toy:gift', type: 'toy', value: '🎁', name: 'Mystery gift', cost: 120, level: 12, icon: '🎁' },
+  { id: 'toy:trophy', type: 'toy', value: '🏆', name: 'Trophy', cost: 200, stage: 'legend', icon: '🏆' },
 ];
 
 export const DAILY_GOALS = [20, 40, 60];
@@ -45,7 +81,7 @@ const fresh = () => ({
   activeDays: [],
   today: { date: null, xp: 0 },
   dailyGoal: 40,
-  owned: ['color:classic', 'hat:none', 'room:meadow'],
+  owned: ['color:classic', 'hat:none', 'room:meadow', 'toy:none'],
   review: {}, // stepKey -> { box, due, seen, wrong }
   projects: {}, // projectId -> { stars, times, last }
   sound: true,
@@ -58,7 +94,11 @@ const subs = new Set();
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...fresh(), ...JSON.parse(raw) };
+    if (raw) {
+      const st = { ...fresh(), ...JSON.parse(raw) };
+      if (!st.owned.includes('toy:none')) st.owned.push('toy:none'); // v3: toys
+      return st;
+    }
   } catch { /* ignore */ }
   return fresh();
 }
@@ -237,8 +277,18 @@ export function completeLesson(lessonId, stars) {
 export function setPet(pet) { state.pet = { color: 'classic', hat: null, room: 'meadow', ...pet }; save(); }
 export function updatePet(patch) { state.pet = { ...state.pet, ...patch }; save(); }
 export const owns = id => state.owned.includes(id);
+// Some items unlock at a level or at a growth stage (Legend).
+export function lockReason(item) {
+  if (item.level && levelInfo().level < item.level) return `Level ${item.level}`;
+  if (item.stage) {
+    const need = STAGES.findIndex(st => st.id === item.stage);
+    const have = STAGES.indexOf(stageFor(state.xp, state.hatched));
+    if (have < need) return STAGES[need].name;
+  }
+  return null;
+}
 export function buy(item) {
-  if (owns(item.id) || state.coins < item.cost) return false;
+  if (owns(item.id) || state.coins < item.cost || lockReason(item)) return false;
   state.coins -= item.cost;
   state.owned.push(item.id);
   save();
