@@ -29,7 +29,8 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keep = new Set([SHELL, BIG]);
-    for (const k of await caches.keys()) if (!keep.has(k)) await caches.delete(k);
+    // Other apps on this site share the same cache storage, so only tidy up our own.
+    for (const k of await caches.keys()) if (k.startsWith('pypet-') && !keep.has(k)) await caches.delete(k);
     await self.clients.claim();
   })());
 });
